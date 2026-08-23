@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { ValidationError } from "../errors/ValidationError.js";
+import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 
 interface JwtPayload {
   userId: number;
@@ -27,7 +27,7 @@ export function authenticate(
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return next(
-        new ValidationError("Authentication token is required")
+        new UnauthorizedError("Authentication token is required")
       );
     }
 
@@ -35,7 +35,7 @@ export function authenticate(
 
     if (!token) {
       return next(
-        new ValidationError("Authentication token is required")
+        new UnauthorizedError("Authentication token is required")
       );
     }
 
@@ -52,7 +52,7 @@ export function authenticate(
     next();
   } catch {
     return next(
-      new ValidationError("Invalid or expired authentication token")
+      new UnauthorizedError("Invalid or expired authentication token")
     );
   }
 }

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { user_role } from "@prisma/client";
-import { ValidationError } from "../errors/ValidationError.js";
+import { ForbiddenError } from "../errors/ForbiddenError.js";
 
 export function authorizeRoles(
   ...allowedRoles: user_role[]
@@ -12,13 +12,13 @@ export function authorizeRoles(
   ) => {
     if (!req.user) {
       return next(
-        new ValidationError("Authentication required")
+        new ForbiddenError("Authentication required")
       );
     }
 
     if (!allowedRoles.includes(req.user.role)) {
       return next(
-        new ValidationError(
+        new ForbiddenError(
           "You do not have permission to perform this action"
         )
       );
