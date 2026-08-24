@@ -4,8 +4,14 @@ import { prisma } from "../config/prisma.js";
 async function bootstrapAdmin() {
   const employeeId = "ADMIN-001";
   const fullName = "System Administrator";
-  const email = "admin@railway.com";
-  const password = "Admin@12345";
+  const email = process.env.BOOTSTRAP_ADMIN_EMAIL;
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error(
+      "BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required"
+    );
+  }
 
   const existingUser = await prisma.user.findUnique({
     where: {

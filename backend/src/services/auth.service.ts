@@ -18,6 +18,12 @@ function getJwtSecret(): string {
     throw new Error("JWT_SECRET is not configured");
   }
 
+  if (secret.length < 32) {
+    throw new Error(
+      "JWT_SECRET must be at least 32 characters long"
+    );
+  }
+
   return secret;
 }
 
@@ -84,16 +90,19 @@ class AuthService {
 
     const user = this.buildAuthenticatedUser(auth.user);
 
+    const JWT_EXPIRES_IN =
+    process.env.JWT_EXPIRES_IN || "1d";
+    
     const token = jwt.sign(
-  {
-    userId: user.id,
-    role: user.role,
-  },
-  getJwtSecret(),
-  {
-    expiresIn: "1d",
-  }
-);
+      {
+        userId: user.id,
+        role: user.role,
+      },
+      getJwtSecret(),
+      {
+        expiresIn: JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+      }
+    );
 
     return {
       user,

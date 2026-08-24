@@ -2,11 +2,6 @@ import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 
-interface JwtPayload {
-  userId: number;
-  role: "ADMIN" | "ENGINEER" | "TECHNICIAN";
-}
-
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
 
@@ -15,6 +10,24 @@ function getJwtSecret(): string {
   }
 
   return secret;
+}
+
+function isValidJwtPayload(
+  payload: string | jwt.JwtPayload
+): payload is jwt.JwtPayload & {
+  userId: number;
+  role: "ADMIN" | "ENGINEER" | "TECHNICIAN";
+} {
+  if (typeof payload === "string") {
+    return false;
+  }
+
+  return (
+    typeof payload.userId === "number" &&
+    ["ADMIN", "ENGINEER", "TECHNICIAN"].includes(
+      payload.role as string
+    )
+  );
 }
 
 export function authenticate(
@@ -42,7 +55,13 @@ export function authenticate(
     const decoded = jwt.verify(
       token,
       getJwtSecret()
-    ) as JwtPayload;
+    );
+
+    if (!isValidJwtPayload(decoded)) {
+      return next(
+        new UnauthorizedError("Invalid authentication token")
+      );
+    }
 
     req.user = {
       userId: decoded.userId,
