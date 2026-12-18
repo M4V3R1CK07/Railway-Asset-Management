@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from "express";
+
 import sensorReadingService from "../services/sensor-reading.service.js";
+import auditLogService from "../services/audit-log.service.js";
 
 export async function getAllSensorReadings(
   _req: Request,
@@ -116,6 +118,27 @@ export async function createSensorReading(
     const reading =
       await sensorReadingService.createSensorReading(req.body);
 
+    try {
+      await auditLogService.record(
+        req.user?.userId,
+        "CREATE",
+        "SENSOR_READING",
+        reading.id,
+        {
+          assetId: reading.assetId,
+          locationId: reading.locationId,
+          temperature: reading.temperature,
+          vibration: reading.vibration,
+          voltage: reading.voltage,
+          current: reading.current,
+          humidity: reading.humidity,
+          recordedAt: reading.recordedAt,
+        }
+      );
+    } catch (auditError) {
+      console.error("Failed to create audit log:", auditError);
+    }
+
     res.status(201).json({
       success: true,
       message: "Sensor reading created successfully",
@@ -140,6 +163,27 @@ export async function updateSensorReading(
         req.body
       );
 
+    try {
+      await auditLogService.record(
+        req.user?.userId,
+        "UPDATE",
+        "SENSOR_READING",
+        reading.id,
+        {
+          assetId: reading.assetId,
+          locationId: reading.locationId,
+          temperature: reading.temperature,
+          vibration: reading.vibration,
+          voltage: reading.voltage,
+          current: reading.current,
+          humidity: reading.humidity,
+          recordedAt: reading.recordedAt,
+        }
+      );
+    } catch (auditError) {
+      console.error("Failed to create audit log:", auditError);
+    }
+
     res.status(200).json({
       success: true,
       message: "Sensor reading updated successfully",
@@ -159,6 +203,17 @@ export async function deleteSensorReading(
     const id = Number(req.params.id);
 
     await sensorReadingService.deleteSensorReading(id);
+
+    try {
+      await auditLogService.record(
+        req.user?.userId,
+        "DELETE",
+        "SENSOR_READING",
+        id
+      );
+    } catch (auditError) {
+      console.error("Failed to create audit log:", auditError);
+    }
 
     res.status(200).json({
       success: true,

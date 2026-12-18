@@ -6,6 +6,7 @@ import maintenanceRoutes from "./routes/maintenance.routes.js";
 import sensorReadingRoutes from "./routes/sensor-reading.routes.js";
 import predictionRoutes from "./routes/prediction.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import auditLogRoutes from "./routes/audit-log.routes.js";
 
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { notFoundHandler } from "./middlewares/notFound.middleware.js";
@@ -31,6 +32,7 @@ app.use("/api/v1/maintenance", maintenanceRoutes);
 app.use("/api/v1/sensor-readings", sensorReadingRoutes);
 app.use("/api/v1/predictions", predictionRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/audit-logs", auditLogRoutes);
 
 app.use(notFoundHandler);
 

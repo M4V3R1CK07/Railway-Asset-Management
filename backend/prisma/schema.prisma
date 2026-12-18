@@ -102,6 +102,7 @@ model user {
   updatedAt   DateTime      @updatedAt
   maintenance maintenance[]
   auth        auth?
+  auditlog    auditlog[]
 }
 
 model auth {
@@ -111,9 +112,27 @@ model auth {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  user         user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Auth_userId_fkey")
+  user user @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Auth_userId_fkey")
 
   @@map("auth")
+}
+
+model auditlog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String   @db.VarChar(50)
+  entity    String   @db.VarChar(50)
+  entityId  Int?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  user user? @relation(fields: [userId], references: [id], onDelete: SetNull, map: "AuditLog_userId_fkey")
+
+  @@index([userId], map: "AuditLog_userId_idx")
+  @@index([entity, entityId], map: "AuditLog_entity_entityId_idx")
+  @@index([action], map: "AuditLog_action_idx")
+  @@index([createdAt], map: "AuditLog_createdAt_idx")
+  @@map("audit_log")
 }
 
 enum prediction_predictedStatus {
